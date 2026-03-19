@@ -1,6 +1,7 @@
 import pygame
 import random
 import sys
+import psutil
 
 # Initilize Pygame 
 pygame.init()
@@ -32,23 +33,52 @@ def run_terminal():
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 pygame.quit()
-                sys.quit()
+                sys.exit()
 
+        # get system data
+        cpu_load = 0.85
+        # psutil.cpu_percent() / 100.0
         display_surface.fill(BG_COLOR)
 
-        glow_text = font.render("Sentinel Terminal v0.1", True, (0, 100, 0))
-        main_text = font.render("Sentinel Terminal v0.1", True, TEXT_COLOR)
-        display_surface.blit(glow_text, (52, 52))
-        display_surface.blit(main_text, (50, 50))
+        load_text = font.render(f"SYSTEM LOAD: {cpu_load*100:.1f}%", True, TEXT_COLOR)
+        display_surface.blit(load_text, (50, 50))
 
-        display_surface.blit(scanline_surf, (0, 0))
+        if cpu_load > 0.7:
+            if (pygame.time.get_ticks() // 500) % 2 == 0:
+                warning_color = (255, 0, 0)
+            else:
+                warning_color = (50, 255, 50)
+            
+            warning = font.render("!! CRITICAL OVERLOAD !!", True, warning_color)
+            display_surface.blit(warning, (50,90))
+        
+        display_surface.blit(scanline_surf, (0,0))
 
         offset_x = 0
         offset_y = 0
 
-        if random.random() < 0.1:
-            offset_x = random.randint(-2,2)
-            offset_y = random.randint(-1,1)
+        if random.random() < cpu_load:
+            num_tears = int(10 * cpu_load)
+
+            for _ in range(num_tears):
+                slice_y = random.randint(0, HEIGHT - 20)
+                slice_height = random.randint(2, 15)
+
+                shift_x = random.randint(-25, 25)
+                
+                tear_rect = pygame.Rect(0, slice_y, WIDTH, slice_height)
+                tear_slice = screen.subsurface(tear_rect).copy()
+
+                screen.blit(tear_slice, (shift_x, slice_y))
+            # offset_x = random.randint(-5, 5) * cpu_load
+            # offset_y = random.randint(-3, 3) * cpu_load
+
+        # glow_text = font.render("Sentinel Terminal v0.1", True, (0, 100, 0))
+        # main_text = font.render("Sentinel Terminal v0.1", True, TEXT_COLOR)
+        # display_surface.blit(glow_text, (52, 52))
+        # display_surface.blit(main_text, (50, 50))
+
+        # display_surface.blit(scanline_surf, (0, 0))
 
         screen.fill((0,0,0))
         screen.blit(display_surface, (offset_x, offset_y))
